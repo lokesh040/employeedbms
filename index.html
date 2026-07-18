@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BARGARH HO — Employee Data Management System</title>
+<style>
+:root{
+  --bg: #f4f7f6;
+  --surface: #ffffff;
+  --surface2: #f1f5f9;
+  --surface3: #e2e8f0;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-dim: #64748b;
+  --text-faint: #94a3b8;
+  --accent: #4338ca;
+  --accent-dark: #312e81;
+  --accent-dim: #e0e7ff;
+  
+  --blue: #2563eb;
+  --red: #dc2626;
+  --red-dim: #fee2e2;
+  --green: #059669;
+  --green-dim: #d1fae5;
+  --amber: #d97706;
+  --teal: #0f766e;
+  --teal-dim: #ccfbf1;
+  
+  --radius: 12px;
+  --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  font-size:14px;
+  min-height:100vh;
+}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:rgba(70, 72, 88, 0.3);border-radius:6px;}
+
+a{color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+
+.app{display:flex;min-height:100vh;}
+
+.sidebar{
+  width:230px;flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+}
+.brand{
+  padding:20px 18px 16px;border-bottom:1px solid var(--border);
+}
+.brand-mark{
+  width:40px;height:40px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+  display:flex;align-items:center;justify-content:center;
+  color:#ffffff;margin-bottom:10px;box-shadow:0 4px 12px rgba(67, 56, 202, 0.3);
+}
+.brand-mark svg{width:22px;height:22px;}
+.brand h1{font-size:16px;margin:0;letter-spacing:.5px;color:var(--text);}
+.brand p{margin:2px 0 0;font-size:11px;color:var(--text-dim);}
+
+.nav{flex:1;padding:14px 10px;overflow-y:auto;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:8px;margin-bottom:3px;
+  color:var(--text-dim);font-size:13.5px;font-weight:500;
+  cursor:pointer;transition:.15s;border:1px solid transparent;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);border-color:transparent;font-weight:600;}
+.nav-icon{width:17px;height:17px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.nav-item svg{width:17px;height:17px;}
+
+.sidebar-foot{padding:14px;border-top:1px solid var(--border);}
+.iobtn{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text-dim);padding:8px 10px;border-radius:8px;font-size:12px;
+  margin-bottom:6px;display:flex;align-items:center;gap:8px;
+}
+.iobtn:hover{color:var(--text);border-color:var(--accent);}
+
+.main{flex:1;min-width:0;padding:22px 28px 60px;}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+.topbar h2{margin:0 0 4px;font-size:21px;}
+.topbar .sub{color:var(--text-dim);font-size:13px;}
+.today-pill{
+  background:var(--surface);border:1px solid var(--border);
+  padding:8px 14px;border-radius:20px;font-size:12.5px;color:var(--text-dim);
+}
+.today-pill b{color:var(--text);}
+
+.grid{display:grid;gap:14px;}
+.kpi-row{grid-template-columns:repeat(5,1fr);}
+@media(max-width:1100px){.kpi-row{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:800px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.025);
+}
+.kpi-card{cursor:pointer;transition:.15s;position:relative;overflow:hidden;border-top:3px solid var(--kpi-color,var(--accent));}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--border);}
+.kpi-card.sel{box-shadow:0 0 0 1px var(--kpi-color,var(--accent)) inset,var(--shadow);}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.kpi-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.kpi-icon svg{width:19px;height:19px;}
+.kpi-num{font-size:26px;font-weight:800;color:var(--text);}
+.kpi-label{font-size:12.5px;color:var(--text-dim);margin-top:2px;font-weight:600;}
+
+.section-title{font-size:15px;font-weight:700;margin:26px 0 12px;display:flex;align-items:center;gap:8px;color:var(--accent-dark);}
+.section-title svg{width:16px;height:16px;flex-shrink:0;}
+.section-title .cnt{font-size:11px;background:var(--surface3);color:var(--text-dim);padding:2px 8px;border-radius:20px;font-weight:600;}
+
+.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
+@media(max-width:900px){.two-col{grid-template-columns:1fr;}}
+
+.alert-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 12px;border-radius:8px;background:var(--surface2);
+  border-left:3px solid var(--amber);margin-bottom:8px;font-size:13px;
+}
+.alert-item.join{border-left-color:var(--green);}
+.alert-item.overdue{border-left-color:var(--red);}
+.alert-item .tag{font-size:10.5px;padding:2px 7px;border-radius:20px;background:var(--surface3);color:var(--text-dim);}
+.empty-msg{color:var(--text-faint);font-size:13px;padding:14px 4px;text-align:center;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{
+  text-align:left;color:var(--text-dim);font-weight:600;font-size:12px;
+  text-transform:uppercase;letter-spacing:.5px;padding:12px 14px;border-bottom:2px solid var(--surface3);
+  background:var(--surface);
+}
+td{padding:12px 14px;border-bottom:1px solid var(--border);}
+tr:hover td{background:var(--surface2);}
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border); background:var(--surface);}
+.tbl-wrap table{border:none;}
+.tbl-wrap .tbl-wrap{border:none;}
+
+.badge{padding:4px 10px;border-radius:20px;font-size:11.5px;font-weight:600;display:inline-block;}
+.b-leave{background:#fef3c7;color:var(--amber);}
+.b-training{background:#dbeafe;color:var(--blue);}
+.b-deputation{background:#f3e8ff;color:#7e22ce;}
+.b-unauth{background:var(--red-dim);color:var(--red);}
+.b-attached{background:var(--teal-dim);color:var(--teal);}
+.b-ok{background:var(--green-dim);color:var(--green);}
+
+.btn{
+  background:var(--accent);color:#ffffff;border:none;padding:9px 18px;
+  border-radius:8px;font-weight:600;font-size:13px;transition:.2s ease;
+  box-shadow: 0 2px 4px rgba(67, 56, 202, 0.2);
+}
+.btn:hover{background:var(--accent-dark); box-shadow: 0 4px 6px rgba(67, 56, 202, 0.3); transform: translateY(-1px);}
+.btn.secondary{background:var(--surface2);color:var(--text); box-shadow:none;}
+.btn.secondary:hover{background:var(--surface3); transform:none;}
+.btn.danger{background:var(--red-dim);color:var(--red); box-shadow:none;}
+.btn.danger:hover{background:#fecaca; transform:none;}
+.btn.small{padding:6px 12px;font-size:12px;border-radius:6px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none;}
+
+.notif-btn{
+  width:40px;height:40px;border-radius:50%;background:var(--surface);
+  border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+  position:relative;color:var(--text-dim);cursor:pointer;flex-shrink:0;transition:.15s;
+}
+.notif-btn:hover{color:var(--accent-dark);border-color:var(--accent);}
+.notif-btn svg{width:18px;height:18px;}
+.notif-badge{
+  position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;
+  font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px;min-width:16px;text-align:center;
+  line-height:1.5;border:2px solid var(--surface);
+}
+.alerts-dropdown{
+  position:absolute;top:48px;right:0;width:340px;max-height:420px;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  padding:14px;z-index:80;
+}
+.roll-group-row td{background:var(--surface2);font-weight:700;color:var(--text);font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;}
+
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr;}}
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:11.5px;color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:.3px;}
+input,select,textarea{
+  background:var(--surface2);border:1px solid var(--border);color:var(--text);
+  padding:9px 11px;border-radius:8px;font-size:13.5px;font-family:inherit;width:100%;
+  transition: .2s border-color;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent); box-shadow: 0 0 0 3px var(--accent-dim);}
+.field.full{grid-column:1/-1;}
+.form-actions{display:flex;gap:10px;margin-top:14px;}
+
+.search-box{position:relative;margin-bottom:16px;}
+.search-box input{padding-left:36px;}
+.search-box svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-faint);}
+
+.emp-card{display:flex;gap:12px;align-items:center;padding:10px;border-radius:9px;cursor:pointer;border:1px solid transparent;}
+.emp-card:hover{background:var(--surface2);border-color:var(--border);}
+.emp-avatar{
+  width:38px;height:38px;border-radius:50%;background:var(--accent-dim);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--accent);flex-shrink:0;
+}
+.emp-name{font-weight:600;font-size:13.5px;color:var(--text);}
+.emp-sub{font-size:11.5px;color:var(--text-dim);}
+
+.profile-head{display:flex;gap:16px;align-items:center;margin-bottom:18px;}
+.profile-avatar{width:64px;height:64px;border-radius:16px;background:var(--accent-dim);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--accent);}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;}
+.stat-box{background:var(--surface2);border-radius:9px;padding:12px 14px;text-align:center;}
+.stat-box .n{font-size:22px;font-weight:700;color:var(--text);}
+.stat-box .l{font-size:11px;color:var(--text-dim);margin-top:2px;font-weight:500;}
+
+.tabs{display:flex;gap:6px;margin-bottom:16px;border-bottom:1px solid var(--border);}
+.tab{padding:9px 14px;font-size:13px;color:var(--text-dim);border-bottom:2px solid transparent;cursor:pointer;font-weight:600;transition:.2s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--accent);border-color:var(--accent);}
+
+.pill-select{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.pill{padding:6px 14px;border-radius:20px;background:var(--surface2);border:1px solid transparent;font-size:12.5px;color:var(--text-dim);cursor:pointer;font-weight:500;transition:.2s;}
+.pill:hover{background:var(--surface3);}
+.pill.active{background:var(--accent);border-color:var(--accent);color:#ffffff;}
+
+.sub-avail{display:flex;align-items:center;gap:6px;font-size:12px;padding:6px 9px;border-radius:7px;background:var(--surface2);margin-top:4px;}
+.sub-avail.busy{color:var(--red);background:var(--red-dim);}
+.sub-avail.free{color:var(--green);}
+
+.row-actions{display:flex;gap:6px;}
+.icon-btn{background:var(--surface2);border:1px solid var(--border);width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--text-dim);}
+.icon-btn:hover{color:var(--text);border-color:var(--accent);}
+.icon-btn.del:hover{color:var(--red);border-color:var(--red);}
+.icon-btn svg{width:14px;height:14px;}
+
+.toast{
+  position:fixed;bottom:20px;right:20px;background:var(--surface3);border:1px solid var(--accent);
+  padding:12px 18px;border-radius:9px;font-size:13px;box-shadow:var(--shadow);z-index:999;
+  display:none;
+}
+.modal-bg{position:fixed;inset:0;background:rgba(15, 23, 42, 0.4);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:900;padding:20px;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px;max-width:480px;width:100%;box-shadow:var(--shadow);}
+.modal h3{margin:0 0 6px;color:var(--text);}
+.modal p{color:var(--text-dim);font-size:13.5px;margin:0 0 18px;}
+
+.task-item { display:flex; align-items:flex-start; justify-content:space-between; padding:10px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; margin-bottom:8px; font-size:13px; transition:0.2s; }
+.task-item:hover { border-color:var(--accent-dim); }
+.task-item.done { opacity:0.6; text-decoration:line-through; background:var(--surface3); border-color:transparent;}
+.task-text { flex:1; padding-right:10px; word-break:break-word; line-height:1.4; }
+.task-check { cursor:pointer; color:var(--text-faint); padding:2px; flex-shrink:0; transition:0.2s; display:flex; align-items:center; justify-content:center; border-radius:50%; }
+.task-check:hover { color:var(--green); background:var(--green-dim); }
+.task-check.done { color:var(--green); }
+
+.file-input{display:none;}
+hr.div{border:none;border-top:1px solid var(--border);margin:22px 0;}
+.task-item { display:flex; align-items:flex-start; justify-content:space-between; padding:10px 12px; background:var(--surface2); border:1px solid var(--border); border-radius:8px; margin-bottom:8px; font-size:13px; transition:0.2s; }
+.task-item:hover { border-color:var(--accent-dim); }
+.task-item.done { opacity:0.6; text-decoration:line-through; background:var(--surface3); border-color:transparent;}
+.task-text { flex:1; padding-right:10px; word-break:break-word; line-height:1.4; }
+.task-check { cursor:pointer; color:var(--text-faint); padding:4px; flex-shrink:0; transition:0.2s; display:flex; align-items:center; justify-content:center; border-radius:50%; }
+.task-check svg { width:20px; height:20px; display:block; }
+.task-check:hover { color:var(--green); background:var(--green-dim); }
+.task-check.done { color:var(--green); }
+.task-check.undo:hover { color:var(--amber); background:#fef3c7; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px;"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M9 6h.01M9 10h.01M9 14h.01M15 6h.01M15 10h.01M15 14h.01"/></svg></div>
+      <h1>BARGARH HO</h1>
+      <p>Employee Data Management System</p>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div style="padding: 16px 18px; font-size: 11.5px; color: var(--text-faint); border-top: 1px solid var(--border); line-height: 1.5; background: var(--surface2);">
+      <strong style="color: var(--text-dim); display: block; margin-bottom: 4px;">Version 1.0.0</strong>
+      Developed by<br>
+      <span style="color: var(--text-dim);">Lokesh Padhan, PA<br>Bargarh HO</span>
+    </div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<datalist id="branchList">
+  <option value="Postmaster"></option>
+  <option value="Dy. Postmaster"></option>
+  <option value="APM-I(Counter)"></option>
+  <option value="APM-II(SOSB)"></option>
+  <option value="APM (A/C)"></option>
+  <option value="System Adm"></option>
+  <option value="General CC"></option>
+  <option value="SB CC"></option>
+  <option value="Accountant"></option>
+  <option value="Bill Asst -I"></option>
+  <option value="Bill Asst -II"></option>
+  <option value="Bill Asst -III"></option>
+  <option value="SB Counter PA"></option>
+  <option value="RD Counter PA"></option>
+  <option value="Certificate Counter PA/IPPB"></option>
+  <option value="MPCM - I"></option>
+  <option value="MPCM - II/CSC"></option>
+  <option value="AADHAAR PA"></option>
+  <option value="PA POPSK/CTS"></option>
+  <option value="MAIL PA"></option>
+  <option value="Registration PA-I(Despatch)"></option>
+  <option value="Registration PA - II(Delivery)"></option>
+  <option value="Spednet PA"></option>
+  <option value="SBCO Supervisor"></option>
+  <option value="SBCO PA - I"></option>
+  <option value="SBCO PA - II"></option>
+  <option value="PA, PLI CPC(DEO)"></option>
+  <option value="PA, PLI CPC(ECMS)"></option>
+  <option value="Treasurer"></option>
+  <option value="Asst Treasurer"></option>
+  <option value="SUB ACCOUNT PA/CC BRIDGE"></option>
+  <option value="MTS"></option>
+  <option value="POSTMAN"></option>
+  <option value="GDS"></option>
+</datalist>
+
+<datalist id="deputationOfficeList">
+  <option value="AMBABHANA SO"></option>
+  <option value="ATTABIRA SO"></option>
+  <option value="BARDOL SO"></option>
+  <option value="BARGARH BAZAR SO"></option>
+  <option value="BARGARH COURT SO"></option>
+  <option value="BARPALI SO"></option>
+  <option value="BHATLI SO"></option>
+  <option value="BHEDEN SO"></option>
+  <option value="BHUKTA SO"></option>
+  <option value="BIJEPUR SO"></option>
+  <option value="DLQCC SO"></option>
+  <option value="GAISILET SO"></option>
+  <option value="GHESS SO"></option>
+  <option value="JAMLA SO"></option>
+  <option value="JHARBANDH SO"></option>
+  <option value="LAUMUNDA SO"></option>
+  <option value="MANDOSIL SO"></option>
+  <option value="MELCHHAMUNDA SO"></option>
+  <option value="PAIKMAL SO"></option>
+  <option value="RAJBORASAMBAR SO"></option>
+  <option value="REMUNDA SO"></option>
+  <option value="RENGALIPALI CC SO"></option>
+  <option value="SOHELA SO"></option>
+  <option value="TORA SO"></option>
+</datalist>
+
+<datalist id="leaveTypeList">
+  <option value="Casual Leave (CL)"></option>
+  <option value="Casual Leave (Half Day CL A/N)"></option>
+  <option value="Casual Leave (Half Day CL F/N)"></option>
+  <option value="Commuted Leave - HPL"></option>
+  <option value="Commuted Leave - HPL With MC"></option>
+  <option value="Commuted Leave - HPL Without MC"></option>
+  <option value="Compensatory Off"></option>
+  <option value="Earned Leave"></option>
+  <option value="EL With MC"></option>
+  <option value="Paternity Leave"></option>
+  <option value="Restricted Holiday (RH)"></option>
+  <option value="Special CL- Half Day"></option>
+  <option value="Special CL- Half Day F/N"></option>
+  <option value="Special CL-Working Days"></option>
+  <option value="Strike"></option>
+  <option value="Study Leave"></option>
+  <option value="Training"></option>
+  <option value="Unavailed Joining Time"></option>
+</datalist>
+
+<datalist id="designationList">
+  <option value="Postal Assistant"></option>
+  <option value="Postmaster"></option>
+  <option value="Dy. Postmaster"></option>
+  <option value="Asst. Postmaster"></option>
+  <option value="APM Accounts"></option>
+  <option value="Accountant"></option>
+  <option value="Postman"></option>
+  <option value="MTS"></option>
+  <option value="GDS"></option>
+  <option value="SBCO Supervisor"></option>
+</datalist>
+
+<script>
+/* ============ ICONS ============ */
+const ICONS = {
+  dashboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  update:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20v-6M12 14l-3 3M12 14l3 3"/><circle cx="12" cy="7" r="4"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  assign:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>',
+  entry:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>',
+  reports:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-8"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a1 1 0 01-1 1H7a1 1 0 01-1-1V6h12z"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 21a2 2 0 004 0"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>',
+  checkCircle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/></svg>',
+  briefcase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>',
+  alertTriangle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  building:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M9 6h.01M9 10h.01M9 14h.01M15 6h.01M15 10h.01M15 14h.01"/></svg>'
+};
+
+const DB_KEY = 'consult_office_dbms_v2';
+function blankDB(){
+  return {employees:[], assignments:[], events:[], upcomingEvents:[], holidays:[], nominalRollSnapshots:[], tasks:[]};
+}
+let db = loadDB();
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(DB_KEY);
+    if(!raw) return seedDB();
+    const parsed = JSON.parse(raw);
+    return Object.assign(blankDB(), parsed);
+  }catch(e){ return blankDB(); }
+}
+function saveDB(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function seedDB(){
+  const d = blankDB();
+  return d;
+}
+
+function uid(){ return 'id_'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function addDays(dateStr,n){ const d=new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function daysDiff(a,b){ return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000); }
+function fmtDate(d){ if(!d) return '-'; const dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+
+function getEmp(id){ return db.employees.find(e=>e.id===id); }
+function empName(id){ const e=getEmp(id); return e? e.name : '(unknown)'; }
+function getAssignment(empId){ return db.assignments.find(a=>a.empId===empId); }
+
+const TYPE_META = {
+  leave:{label:'Leave', badge:'b-leave'},
+  training:{label:'Training', badge:'b-training'},
+  deputation:{label:'Deputation', badge:'b-deputation'},
+  attached:{label:'Attached', badge:'b-attached'},
+  unauth:{label:'Unauthorised', badge:'b-unauth'}
+};
+
+function isActiveOn(ev, dateStr){ return ev.fromDate <= dateStr && (!ev.toDate || dateStr <= ev.toDate); }
+function activeEventsOn(dateStr){ return db.events.filter(ev=>isActiveOn(ev,dateStr)); }
+function activeEventFor(empId, dateStr){ return db.events.find(ev=>ev.empId===empId && isActiveOn(ev,dateStr)); }
+function isEmpBusy(empId, fromDate, toDate){
+  return db.events.some(ev => {
+     if(ev.empId !== empId) return false;
+     const evTo = ev.toDate || '9999-12-31';
+     const qTo = toDate || '9999-12-31';
+     return !(qTo < ev.fromDate || fromDate > evTo);
+  });
+}
+
+const VIEWS = [
+  {id:'dashboard', label:'Dashboard', icon:'dashboard'},
+  {id:'tasks', label:'Tasks', icon:'tasks'},
+  {id:'daily', label:'Daily Update', icon:'update'},
+  {id:'search', label:'Employee Search', icon:'search'},
+  {id:'assignments', label:'Assignments & Mgt', icon:'assign'},
+  {id:'dataentry', label:'Data Entry', icon:'entry'},
+  {id:'editentries', label:'Edit Entries', icon:'edit'},
+  {id:'reports', label:'Reports', icon:'reports'}
+];
+let currentView = 'dashboard';
+let dashFilter = null;
+
+function renderNav(){
+  const nav = document.getElementById('nav');
+  nav.innerHTML = VIEWS.map(v=>`
+    <div class="nav-item ${v.id===currentView?'active':''}" onclick="goTo('${v.id}')">
+      <span class="nav-icon">${ICONS[v.icon]}</span> ${v.label}
+    </div>`).join('');
+}
+function goTo(view){ currentView = view; dashFilter=null; render(); window.scrollTo(0,0); }
+
+function render(){
+  renderNav();
+  const main = document.getElementById('main');
+  if(currentView==='dashboard') main.innerHTML = viewDashboard();
+  else if(currentView==='tasks') main.innerHTML = viewTasks();
+  else if(currentView==='daily') main.innerHTML = viewDaily();
+  else if(currentView==='search') main.innerHTML = viewSearch();
+  else if(currentView==='assignments') main.innerHTML = viewAssignments();
+  else if(currentView==='dataentry') main.innerHTML = viewDataEntry();
+  else if(currentView==='editentries') main.innerHTML = viewEditEntries();
+  else if(currentView==='reports') main.innerHTML = viewReports();
+  afterRenderHooks();
+}
+
+function afterRenderHooks(){
+  const se = document.getElementById('empSearchInput');
+  if(se){ se.addEventListener('input', ()=>renderEmpList(se.value)); }
+  
+  const ti = document.getElementById('newTaskInput');
+  if(ti){ ti.addEventListener('keypress', e=>{ if(e.key==='Enter') addTask(); }); }
+}
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>{t.style.display='none';}, 2200);
+}
+
+let alertsPanelOpen = false;
+function toggleAlertsPanel(){ alertsPanelOpen = !alertsPanelOpen; render(); }
+
+function buildTodayAlertsHtml(){
+  const today = todayStr();
+  const upcomingAlerts = db.upcomingEvents.filter(u=> daysDiff(today,u.relievingDate)>=0 && daysDiff(today,u.relievingDate)<=2)
+    .map(u=>`<div class="alert-item"><span>${empName(u.empId)} — ${TYPE_META[u.type]?TYPE_META[u.type].label:u.type} starts ${fmtDate(u.relievingDate)}</span><span class="tag">Upcoming</span></div>`).join('');
+
+  const joiningAlerts = db.events.filter(ev=> ev.toDate && daysDiff(today, ev.toDate)>=0 && daysDiff(today, ev.toDate)<=2)
+    .map(ev=>`<div class="alert-item join"><span>${empName(ev.empId)} rejoins after ${TYPE_META[ev.type].label.toLowerCase()} on ${fmtDate(addDays(ev.toDate,1))}</span><span class="tag">Joining</span></div>`).join('');
+
+  const overdueAlerts = db.events.filter(ev=> ev.toDate && ev.toDate < today)
+    .filter(ev=> daysDiff(ev.toDate, today) <= 14)
+    .map(ev=>`<div class="alert-item overdue"><span>${empName(ev.empId)}'s ${TYPE_META[ev.type].label.toLowerCase()} ended ${fmtDate(ev.toDate)} — verify closure</span><span class="tag">Overdue</span></div>`).join('');
+
+  return {html: upcomingAlerts+joiningAlerts+overdueAlerts, count: (upcomingAlerts.match(/alert-item/g)||[]).length + (joiningAlerts.match(/alert-item/g)||[]).length + (overdueAlerts.match(/alert-item/g)||[]).length};
+}
+
+function renderNominalRollTodayHtml(){
+  const rows = buildNominalRollForDate(todayStr());
+  if(rows.length===0) return '<div class="tbl-wrap"><div class="empty-msg">No employees yet. Add some in Data Entry.</div></div>';
+  let body = ''; let lastBranch = null; let sl = 0;
+  
+  rows.forEach(r=>{
+    const branchLabel = r.baseBranch || 'Unassigned';
+    if(branchLabel!==lastBranch){
+      body += `<tr class="roll-group-row"><td colspan="4">${branchLabel}</td></tr>`;
+      lastBranch = branchLabel;
+    }
+    sl++;
+    let extra = r.extraBranches.length ? `<div style="font-size:11px;color:var(--amber);margin-top:2px;">+ ${r.extraBranches.join('; ')}</div>` : '';
+    
+    let statBadge = `<span class="badge b-ok">Present</span>`;
+    let ev = activeEventFor(r.empId, todayStr());
+    if(ev) statBadge = `<span class="badge ${TYPE_META[ev.type].badge}">${TYPE_META[ev.type].label}</span>`;
+    
+    body += `<tr><td>${sl}</td><td>${r.name}${extra}</td><td>${r.designation||'-'}</td><td>${statBadge}</td></tr>`;
+  });
+  return `<div class="tbl-wrap"><table><tr><th>SL No.</th><th>Employee Name</th><th>Designation</th><th>Status</th></tr>${body}</table></div>`;
+}
+
+function setDashFilter(t){ dashFilter = dashFilter===t? null : t; render(); }
+
+function viewTasks(){
+  const tasks = db.tasks || [];
+  const pending = tasks.filter(t=>!t.completed);
+  const done = tasks.filter(t=>t.completed);
+
+  return `
+    <div class="topbar"><div><h2>Task Management</h2><div class="sub">Track pending and completed operational tasks</div></div></div>
+    
+    <div class="two-col">
+      <div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="font-weight:700;margin-bottom:10px;">Upcoming Tasks</div>
+          <div style="display:flex;gap:8px;margin-bottom:16px;">
+            <input id="newTaskInput" placeholder="Enter a new task..." style="flex:1;" onkeypress="if(event.key==='Enter') addTask()">
+            <button class="btn" onclick="addTask()">Add Task</button>
+          </div>
+          <div id="pendingTasksList">
+            ${pending.map(t=>`
+              <div class="task-item">
+                <div class="task-text">${escAttr(t.text)}</div>
+                <div style="display:flex;gap:4px;">
+                  <div class="task-check" onclick="completeTask('${t.id}')" title="Mark Completed">${ICONS.checkCircle}</div>
+                </div>
+              </div>
+            `).join('') || '<div class="empty-msg">No pending tasks!</div>'}
+          </div>
+        </div>
+      </div>
+      
+      <div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:10px;">Completed Tasks</div>
+          <div id="completedTasksList">
+            ${done.slice(-5).map(t=>`
+              <div class="task-item done">
+                <div class="task-text">${escAttr(t.text)}</div>
+                <div style="display:flex;gap:4px;">
+                  <div class="task-check undo" onclick="completeTask('${t.id}')" title="Undo">${ICONS.undo}</div>
+                  <div class="task-check" style="color:var(--red)" onclick="deleteTask('${t.id}')" title="Delete">${ICONS.trash}</div>
+                </div>
+              </div>
+            `).reverse().join('') || '<div class="empty-msg">No completed tasks yet.</div>'}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function addTask() {
+  const input = document.getElementById('newTaskInput');
+  if(!input) return;
+  const t = input.value.trim();
+  if(!t) return;
+  if(!db.tasks) db.tasks = [];
+  db.tasks.push({id:uid(), text:t, completed:false, createdAt:todayStr()});
+  saveDB(); render(); toast('Task added');
+}
+
+function completeTask(id) {
+  if(!db.tasks) return;
+  const t = db.tasks.find(x=>x.id===id);
+  if(t) { t.completed = !t.completed; saveDB(); render(); }
+}
+
+function deleteTask(id) {
+  if(!db.tasks) return;
+  db.tasks = db.tasks.filter(x=>x.id!==id);
+  saveDB(); render();
+}
+
+function viewDashboard(){
+  const today = todayStr();
+  const active = activeEventsOn(today);
+  const counts = {leave:0, training:0, deputation:0, attached:0, unauth:0};
+  active.forEach(ev=>{ if(counts[ev.type]!==undefined) counts[ev.type]++; });
+
+  const kpiIcons = {leave:'calendar', training:'book', deputation:'briefcase', attached:'building', unauth:'alertTriangle'};
+  const kpiColors = {leave:'var(--amber)', training:'var(--blue)', deputation:'#7e22ce', attached:'var(--teal)', unauth:'var(--red)'};
+  const kpiBg = {leave:'#fef3c7', training:'#dbeafe', deputation:'#f3e8ff', attached:'var(--teal-dim)', unauth:'var(--red-dim)'};
+
+  const kpis = Object.keys(TYPE_META).map(t=>`
+    <div class="card kpi-card ${dashFilter===t?'sel':''}" style="--kpi-color:${kpiColors[t]}" onclick="setDashFilter('${t}')">
+      <div class="kpi-top">
+        <div class="kpi-icon" style="background:${kpiBg[t]};color:${kpiColors[t]}">${ICONS[kpiIcons[t]]}</div>
+      </div>
+      <div class="kpi-num">${counts[t]}</div>
+      <div class="kpi-label">${TYPE_META[t].label}</div>
+    </div>`).join('');
+
+  const alerts = buildTodayAlertsHtml();
+
+  const weekEnd = addDays(today,7);
+  const holidaysWeek = db.holidays.filter(h=>h.date>=today && h.date<=weekEnd)
+    .map(h=>`<div class="alert-item" style="border-left-color:var(--blue)"><span>${h.name}</span><span class="tag">${fmtDate(h.date)}</span></div>`).join('');
+
+  const filteredList = dashFilter ? active.filter(ev=>ev.type===dashFilter) : [];
+  const filteredTable = dashFilter ? `
+    <div class="section-title">${TYPE_META[dashFilter].label} — Today <span class="cnt">${filteredList.length}</span></div>
+    <div class="tbl-wrap" style="margin-bottom:22px;"><table>
+      <tr><th>Employee</th><th>From</th><th>To</th><th>Details</th></tr>
+      ${filteredList.map(ev=>`<tr><td>${empName(ev.empId)}</td><td>${fmtDate(ev.fromDate)}</td><td>${ev.toDate?fmtDate(ev.toDate):'Ongoing'}</td><td>${ev.details||'-'}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-msg">No records</td></tr>'}
+    </table></div>` : '';
+
+  return `
+    <div class="topbar">
+      <div><h2>Dashboard</h2><div class="sub">Overview of today's staff status and alerts</div></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="today-pill">Today: <b>${fmtDate(today)}</b> · ${db.employees.length} employees</div>
+        <div style="position:relative;">
+          <button class="notif-btn" onclick="toggleAlertsPanel()" title="Alerts">
+            ${ICONS.bell}
+            ${alerts.count>0 ? `<span class="notif-badge">${alerts.count}</span>` : ''}
+          </button>
+          ${alertsPanelOpen ? `
+            <div class="alerts-dropdown">
+              <div style="font-weight:700;margin-bottom:10px;">Alerts <span class="cnt">${alerts.count}</span></div>
+              ${alerts.html || '<div class="empty-msg">No active alerts. All clear.</div>'}
+            </div>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="grid kpi-row" style="margin-bottom:22px;">${kpis}</div>
+    ${filteredTable}
+
+    <div class="section-title">Upcoming Holidays</div>
+    <div class="card" style="margin-bottom:26px;">${holidaysWeek || '<div class="empty-msg">No holidays in the next 7 days</div>'}</div>
+
+    <div class="section-title">Nominal Roll — Today <span class="cnt">${fmtDate(today)}</span></div>
+    ${renderNominalRollTodayHtml()}
+  `;
+}
+
+let dailyForm = {empId:'', type:'leave', fromDate:todayStr(), toDate:todayStr(), details:'', trainingMode:'online', trainingPlace:'', substituteId:''};
+
+function viewDaily(){
+  const emp = dailyForm.empId ? getEmp(dailyForm.empId) : null;
+  const assign = emp ? getAssignment(emp.id) : null;
+
+  let subHtml = '';
+  if(assign){
+    [['sub1Id','Substitute 1'],['sub2Id','Substitute 2']].forEach(([key,label])=>{
+      const sid = assign[key];
+      if(!sid){ subHtml += `<div class="sub-avail">${label}: <em style="color:var(--text-faint)">not assigned</em></div>`; return; }
+      const toCheck = dailyForm.type==='attached' ? addDays(dailyForm.fromDate,30) : dailyForm.toDate; // Approx check for attached
+      const busy = isEmpBusy(sid, dailyForm.fromDate, toCheck);
+      subHtml += `<div class="sub-avail ${busy?'busy':'free'}">${label}: <b>${empName(sid)}</b> — ${busy? 'BUSY (unavailable)':'Available'}</div>`;
+    });
+  }
+
+  const detailField = (()=>{
+    if(dailyForm.type==='leave') return `<div class="field full"><label>Leave Type / Remarks</label><input id="d_details" list="leaveTypeList" value="${escAttr(dailyForm.details)}" placeholder="Select or type leave type"></div>`;
+    if(dailyForm.type==='training') return `
+      <div class="field">
+        <label>Training Mode</label>
+        <select id="d_train_mode" onchange="setTrainingMode(this.value)">
+          <option value="online" ${dailyForm.trainingMode==='online'?'selected':''}>Online</option>
+          <option value="onsite" ${dailyForm.trainingMode==='onsite'?'selected':''}>Onsite</option>
+        </select>
+      </div>
+      ${dailyForm.trainingMode==='onsite' ? `<div class="field"><label>Training Place / Venue</label><input id="d_train_place" value="${escAttr(dailyForm.trainingPlace)}" placeholder="e.g. RMS Bhubaneswar"></div>` : ''}
+      <div class="field full"><label>Remarks</label><input id="d_details" value="${escAttr(dailyForm.details)}" placeholder="Additional notes (optional)"></div>
+    `;
+    if(dailyForm.type==='deputation' || dailyForm.type==='attached') return `<div class="field full"><label>${dailyForm.type==='attached'?'Attached Office':'Deputation Office'}</label><input id="d_details" list="deputationOfficeList" value="${escAttr(dailyForm.details)}" placeholder="Select or type office"></div>`;
+    return `<div class="field full"><label>Remarks</label><input id="d_details" value="${escAttr(dailyForm.details)}" placeholder="Reason / notes"></div>`;
+  })();
+
+  const subOptions = emp ? getSubstituteOptions(emp.id, dailyForm.fromDate, dailyForm.toDate||addDays(dailyForm.fromDate,30)) : [];
+  const substituteField = emp ? `
+    <div class="field full">
+      <label>Substitute Override (Optional)</label>
+      <select id="d_substitute">
+        <option value="">Let system auto-assign...</option>
+        ${subOptions.map(sid=>`<option value="${sid}" ${dailyForm.substituteId===sid?'selected':''}>${empName(sid)}</option>`).join('')}
+      </select>
+    </div>` : '';
+
+  const toDateField = dailyForm.type === 'attached' ? '' : `<div class="field"><label>To Date</label><input type="date" id="d_to" value="${dailyForm.toDate}"></div>`;
+
+  return `
+    <div class="topbar"><div><h2>Daily Update</h2><div class="sub">Log leave, training, deputation, attachment or unauthorised absence</div></div></div>
+    <div class="two-col">
+      <div class="card">
+        <div class="pill-select">
+          ${Object.keys(TYPE_META).map(t=>`<div class="pill ${dailyForm.type===t?'active':''}" onclick="setDailyType('${t}')">${TYPE_META[t].label}</div>`).join('')}
+        </div>
+        <div class="form-grid">
+          <div class="field full">
+            <label>Employee</label>
+            <select id="d_emp" onchange="dailyForm.empId=this.value; render();">
+              <option value="">Select employee...</option>
+              ${db.employees.map(e=>`<option value="${e.id}" ${dailyForm.empId===e.id?'selected':''}>${e.name} (${e.id})</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>From Date</label><input type="date" id="d_from" value="${dailyForm.fromDate}"></div>
+          ${toDateField}
+          ${substituteField}
+          ${detailField}
+        </div>
+        <div class="form-actions">
+          <button class="btn" onclick="submitDaily()">${ICONS.check} Log Event</button>
+          <button class="btn secondary" onclick="resetDaily()">Clear</button>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="font-weight:700;margin-bottom:8px;">Substitute Availability</div>
+          ${emp ? subHtml || '<div class="empty-msg">No assignment configured for this employee.</div>' : '<div class="empty-msg">Select an employee to check substitutes.</div>'}
+        </div>
+        <div class="card">
+          <div style="font-weight:700;margin-bottom:8px;">Today's Active Events</div>
+          ${activeEventsOn(todayStr()).map(ev=>`<div class="alert-item"><span>${empName(ev.empId)}</span><span class="badge ${TYPE_META[ev.type].badge}">${TYPE_META[ev.type].label}</span></div>`).join('') || '<div class="empty-msg">No active events today</div>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+function setDailyType(t){ dailyForm.type=t; render(); }
+function setTrainingMode(mode){ dailyForm.trainingMode=mode; if(mode==='online') dailyForm.trainingPlace=''; render(); }
+function getSubstituteOptions(empId, fromDate, toDate){
+  const assign = getAssignment(empId);
+  const candidates = [];
+  if(assign){
+    if(assign.sub1Id && !isEmpBusy(assign.sub1Id, fromDate, toDate)) candidates.push(assign.sub1Id);
+    if(assign.sub2Id && !isEmpBusy(assign.sub2Id, fromDate, toDate)) candidates.push(assign.sub2Id);
+  }
+  if(candidates.length===0){
+    db.employees.forEach(e=>{
+      if(e.id!==empId && !isEmpBusy(e.id, fromDate, toDate) && !candidates.includes(e.id)) candidates.push(e.id);
+    });
+  }
+  return candidates;
+}
+function resetDaily(){ dailyForm={empId:'',type:'leave',fromDate:todayStr(),toDate:todayStr(),details:'',trainingMode:'online',trainingPlace:'',substituteId:''}; render(); }
+function submitDaily(){
+  const empId = document.getElementById('d_emp').value;
+  const from = document.getElementById('d_from').value;
+  const to = document.getElementById('d_to') ? document.getElementById('d_to').value : '';
+  const details = document.getElementById('d_details').value;
+  
+  if(!empId){ toast('Please select an employee'); return; }
+  if(!from){ toast('Please enter a From Date'); return; }
+  if(dailyForm.type !== 'attached' && (!to || from>to)){ toast('Please check the date range'); return; }
+  
+  const substituteId = document.getElementById('d_substitute') ? document.getElementById('d_substitute').value : '';
+  const ev = {id:uid(), empId, type:dailyForm.type, fromDate:from, toDate:to, details, substituteId};
+  
+  if(dailyForm.type==='training'){
+    ev.trainingMode = document.getElementById('d_train_mode') ? document.getElementById('d_train_mode').value : dailyForm.trainingMode;
+    ev.trainingPlace = ev.trainingMode==='onsite' ? (document.getElementById('d_train_place') ? document.getElementById('d_train_place').value.trim() : '') : '';
+  }
+  db.events.push(ev);
+  saveDB();
+  toast('Event logged successfully');
+  resetDaily();
+}
+
+let selectedEmpId = null;
+let searchTab = 'history';
+
+function viewSearch(){
+  return `
+    <div class="topbar"><div><h2>Employee Search</h2><div class="sub">Find an employee to view full profile and history</div></div></div>
+    <div class="two-col">
+      <div>
+        <div class="search-box">
+          ${ICONS.search}
+          <input id="empSearchInput" placeholder="Search by name or employee ID..." oninput="renderEmpList(this.value)">
+        </div>
+        <div id="empListWrap" class="card" style="max-height:520px;overflow-y:auto;">${renderEmpListHtml('')}</div>
+      </div>
+      <div id="empProfileWrap">${selectedEmpId ? renderProfile(selectedEmpId) : '<div class="card empty-msg" style="padding:60px 20px;">Select an employee to view their profile</div>'}</div>
+    </div>
+  `;
+}
+function renderEmpListHtml(q){
+  q = (q||'').toLowerCase();
+  const list = db.employees.filter(e=> e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q));
+  if(list.length===0) return '<div class="empty-msg">No employees found</div>';
+  return list.map(e=>`
+    <div class="emp-card" onclick="selectEmp('${e.id}')">
+      <div class="emp-avatar">${initials(e.name)}</div>
+      <div><div class="emp-name">${e.name}</div><div class="emp-sub">${e.designation||'—'} · ${e.id}</div></div>
+    </div>`).join('');
+}
+function renderEmpList(q){ document.getElementById('empListWrap').innerHTML = renderEmpListHtml(q); }
+function initials(name){ return (name||'?').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function selectEmp(id){ selectedEmpId=id; searchTab='history'; document.getElementById('empProfileWrap').innerHTML = renderProfile(id); }
+
+function clCountThisYear(empId){
+  const year = new Date().getFullYear();
+  let count = 0;
+  db.events.filter(e=>e.empId===empId && e.type==='leave').forEach(e=>{
+    const from = e.fromDate<`${year}-01-01`? `${year}-01-01` : e.fromDate;
+    const to = e.toDate>`${year}-12-31`? `${year}-12-31` : (e.toDate||`${year}-12-31`);
+    if(from<=to && from.slice(0,4)===String(year)) count += daysDiff(from,to)+1;
+  });
+  return count;
+}
+
+function renderProfile(id){
+  const e = getEmp(id); if(!e) return '<div class="empty-msg">Not found</div>';
+  const assign = getAssignment(id);
+  const upcoming = db.upcomingEvents.filter(u=>u.empId===id);
+  const history = db.events.filter(ev=>ev.empId===id).sort((a,b)=>b.fromDate.localeCompare(a.fromDate));
+  const cl = clCountThisYear(id);
+
+  return `
+    <div class="card">
+      <div class="profile-head">
+        <div class="profile-avatar">${initials(e.name)}</div>
+        <div>
+          <div style="font-size:19px;font-weight:700;">${e.name}</div>
+          <div style="color:var(--text-dim);font-size:13px;">${e.designation||'—'} · ID: ${e.id}</div>
+          <div style="color:var(--text-dim);font-size:12.5px;margin-top:2px;">${e.mobile||'—'} ${e.email? '· '+e.email:''}</div>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="stat-box"><div class="n">${cl}</div><div class="l">CL Days (${new Date().getFullYear()})</div></div>
+        <div class="stat-box"><div class="n">${assign? assign.branch||'—' : '—'}</div><div class="l">Current Branch</div></div>
+        <div class="stat-box"><div class="n">${upcoming.length}</div><div class="l">Upcoming Events</div></div>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-dim);margin-bottom:14px;">
+        Substitute 1: <b style="color:var(--text)">${assign&&assign.sub1Id? empName(assign.sub1Id):'—'}</b> ·
+        Substitute 2: <b style="color:var(--text)">${assign&&assign.sub2Id? empName(assign.sub2Id):'—'}</b>
+      </div>
+      <div class="tabs">
+        <div class="tab ${searchTab==='history'?'active':''}" onclick="setSearchTab('history')">Event History</div>
+        <div class="tab ${searchTab==='upcoming'?'active':''}" onclick="setSearchTab('upcoming')">Upcoming</div>
+      </div>
+      ${searchTab==='history' ? `
+        <div class="tbl-wrap"><table>
+          <tr><th>Type</th><th>From</th><th>To</th><th>Details</th></tr>
+          ${history.map(h=>`<tr><td><span class="badge ${TYPE_META[h.type].badge}">${TYPE_META[h.type].label}</span></td><td>${fmtDate(h.fromDate)}</td><td>${h.toDate?fmtDate(h.toDate):'Ongoing'}</td><td>${h.details||'-'}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-msg">No event history</td></tr>'}
+        </table></div>` : `
+        <div class="tbl-wrap"><table>
+          <tr><th>Type</th><th>Relieving Date</th><th>Details</th></tr>
+          ${upcoming.map(u=>`<tr><td><span class="badge ${TYPE_META[u.type]?TYPE_META[u.type].badge:''}">${TYPE_META[u.type]?TYPE_META[u.type].label:u.type}</span></td><td>${fmtDate(u.relievingDate)}</td><td>${u.details||'-'}</td></tr>`).join('') || '<tr><td colspan="3" class="empty-msg">No upcoming events</td></tr>'}
+        </table></div>`}
+    </div>
+  `;
+}
+function setSearchTab(t){ searchTab=t; document.getElementById('empProfileWrap').innerHTML = renderProfile(selectedEmpId); }
+
+let nominalRollDate = todayStr();
+
+function findNominalSnapshot(dateStr){
+  const exact = (db.nominalRollSnapshots||[]).find(s=>s.date===dateStr);
+  if(exact) return exact;
+  const prior = (db.nominalRollSnapshots||[]).filter(s=>s.date<dateStr).sort((a,b)=>b.date.localeCompare(a.date));
+  return prior[0] || null;
+}
+
+function buildNominalRollForDate(dateStr){
+  const snap = findNominalSnapshot(dateStr);
+  const erMap = {};
+  
+  // Step 1: Initialize Base Branches
+  db.employees.forEach(e=>{
+    let b = '';
+    if(snap && snap.records && snap.records[e.id]!==undefined) b = snap.records[e.id];
+    else { const a = getAssignment(e.id); b = a ? a.branch||'' : ''; }
+    erMap[e.id] = { empId:e.id, name:e.name, designation:e.designation||'', baseBranch:b, extraBranches:[], isAbsent:false };
+  });
+
+  // Step 2: Calculate substitutions due to absence
+  db.employees.forEach(e=>{
+    if(activeEventFor(e.id, dateStr)){
+      erMap[e.id].isAbsent = true;
+      if(erMap[e.id].baseBranch){
+         const a = getAssignment(e.id);
+         if(a){
+            let substituted = false;
+            if(a.sub1Id && !activeEventFor(a.sub1Id, dateStr)){
+               if(erMap[a.sub1Id]) erMap[a.sub1Id].extraBranches.push(`${erMap[e.id].baseBranch} (for ${e.name})`);
+               substituted = true;
+            } else if(a.sub2Id && !activeEventFor(a.sub2Id, dateStr)){
+               if(erMap[a.sub2Id]) erMap[a.sub2Id].extraBranches.push(`${erMap[e.id].baseBranch} (for ${e.name})`);
+               substituted = true;
+            }
+         }
+      }
+    }
+  });
+
+  const rows = Object.values(erMap);
+  rows.sort((a,b)=> (a.baseBranch||'').localeCompare(b.baseBranch||'') || a.name.localeCompare(b.name));
+  return rows;
+}
+
+function setNominalRollDate(v){ nominalRollDate = v || todayStr(); render(); }
+function saveNominalRollForDate(){
+  const dateStr = nominalRollDate;
+  const records = {};
+  db.employees.forEach(e=>{
+    const el = document.getElementById('nr_branch_'+e.id);
+    if(el) records[e.id] = el.value;
+  });
+  if(!db.nominalRollSnapshots) db.nominalRollSnapshots = [];
+  let snap = db.nominalRollSnapshots.find(s=>s.date===dateStr);
+  if(snap) snap.records = records;
+  else db.nominalRollSnapshots.push({id:uid(), date:dateStr, records});
+  saveDB(); toast('Nominal roll saved for '+fmtDate(dateStr)); render();
+}
+
+function viewAssignments(){
+  return `
+    <div class="topbar"><div><h2>Assignments & Management</h2><div class="sub">Master substitute configuration and date-wise nominal roll</div></div></div>
+
+    <div class="section-title">Master Branch & Substitute Assignments <span class="cnt">${db.employees.length}</span></div>
+    <div class="tbl-wrap" style="margin-bottom:26px;"><table>
+      <tr><th>Employee</th><th>Branch</th><th>Substitute 1</th><th>Substitute 2</th><th></th></tr>
+      ${db.employees.map(e=>{
+        const a = getAssignment(e.id) || {empId:e.id, branch:'', sub1Id:'', sub2Id:''};
+        return `<tr>
+          <td>${e.name}</td>
+          <td><input id="branch_${e.id}" list="branchList" value="${escAttr(a.branch||'')}" placeholder="Select or type branch" style="min-width:150px"></td>
+          <td><select id="sub1_${e.id}"><option value="">—</option>${db.employees.filter(x=>x.id!==e.id).map(x=>`<option value="${x.id}" ${a.sub1Id===x.id?'selected':''}>${x.name}</option>`).join('')}</select></td>
+          <td><select id="sub2_${e.id}"><option value="">—</option>${db.employees.filter(x=>x.id!==e.id).map(x=>`<option value="${x.id}" ${a.sub2Id===x.id?'selected':''}>${x.name}</option>`).join('')}</select></td>
+          <td><button class="btn small" onclick="saveAssignment('${e.id}')">Save</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" class="empty-msg">No employees yet. Add some in Data Entry.</td></tr>'}
+    </table></div>
+
+    <div class="section-title">Nominal Roll (Auto-Calculates Substitutions) <span class="cnt">Carries forward day to day</span></div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="form-grid">
+        <div class="field"><label>Select Date</label><input type="date" id="nr_date" value="${nominalRollDate}" onchange="setNominalRollDate(this.value)"></div>
+      </div>
+    </div>
+    <div class="tbl-wrap" style="margin-bottom:14px;"><table>
+      <tr><th>SL No.</th><th>Assigned Branch Duties</th><th>Employee Name</th><th>Designation</th></tr>
+      ${(()=>{const rows=buildNominalRollForDate(nominalRollDate); return rows.map((r,i)=>`<tr><td>${i+1}</td><td><input id="nr_branch_${r.empId}" list="branchList" value="${escAttr(r.baseBranch||'')}" placeholder="Select or type branch" style="min-width:150px">${r.extraBranches.length?`<div style="font-size:11px;color:var(--amber);margin-top:4px;">Covering: ${r.extraBranches.join('; ')}</div>`:''}</td><td>${r.name}</td><td>${r.designation||'-'}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-msg">No employees yet.</td></tr>';})()}
+    </table></div>
+    <div class="form-actions"><button class="btn" onclick="saveNominalRollForDate()">${ICONS.check} Save Base Nominal Roll for this Date</button></div>
+  `;
+}
+function saveAssignment(empId){
+  const branch = document.getElementById('branch_'+empId).value.trim();
+  const sub1Id = document.getElementById('sub1_'+empId).value;
+  const sub2Id = document.getElementById('sub2_'+empId).value;
+  let a = getAssignment(empId);
+  if(!a){ a = {empId, branch, sub1Id, sub2Id}; db.assignments.push(a); }
+  else { a.branch=branch; a.sub1Id=sub1Id; a.sub2Id=sub2Id; }
+  saveDB(); toast('Assignment saved for '+empName(empId));
+}
+
+function viewDataEntry(){
+  return `
+    <div class="topbar"><div><h2>Data Entry</h2><div class="sub">Add new employees, holidays, and upcoming events</div></div></div>
+
+    <div class="section-title">New Employee</div>
+    <div class="card" style="margin-bottom:22px;">
+      <div class="form-grid">
+        <div class="field"><label>Employee ID</label><input id="ne_id" placeholder="e.g. EMP101"></div>
+        <div class="field"><label>Name</label><input id="ne_name" placeholder="Full name"></div>
+        <div class="field"><label>Designation</label><input id="ne_desig" list="designationList" placeholder="Select or type designation"></div>
+        <div class="field"><label>Mobile</label><input id="ne_mobile" placeholder="10-digit number"></div>
+        <div class="field"><label>Email</label><input id="ne_email" placeholder="name@indiapost.gov.in"></div>
+        <div class="field"><label>WhatsApp</label><input id="ne_whatsapp" placeholder="Optional"></div>
+        <div class="field full"><label>Photo URL</label><input id="ne_photo" placeholder="Optional link"></div>
+      </div>
+      <div class="form-actions"><button class="btn" onclick="addEmployee()">${ICONS.check} Add Employee</button></div>
+    </div>
+
+    <div class="section-title">New Holiday</div>
+    <div class="card" style="margin-bottom:22px;">
+      <div class="form-grid">
+        <div class="field"><label>Date</label><input type="date" id="nh_date"></div>
+        <div class="field"><label>Holiday Name</label><input id="nh_name" placeholder="e.g. Independence Day"></div>
+      </div>
+      <div class="form-actions"><button class="btn" onclick="addHoliday()">${ICONS.check} Add Holiday</button></div>
+    </div>
+
+    <div class="section-title">Upcoming Event</div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="field full"><label>Employee</label>
+          <select id="nu_emp"><option value="">Select...</option>${db.employees.map(e=>`<option value="${e.id}">${e.name}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Type</label>
+          <select id="nu_type" onchange="toggleUpcomingTrainingMode()">
+            <option value="training">Training</option>
+            <option value="deputation">Deputation</option>
+            <option value="attached">Attached to Office</option>
+            <option value="leave">Leave</option>
+          </select>
+        </div>
+        <div class="field"><label>Relieving / Start Date</label><input type="date" id="nu_date"></div>
+        <div class="field" id="nu_mode_wrap"><label>Training Mode</label>
+          <select id="nu_mode" onchange="toggleUpcomingTrainingPlace()">
+            <option value="online">Online</option>
+            <option value="onsite">Onsite</option>
+          </select>
+        </div>
+        <div class="field full" id="nu_place_wrap" style="display:none;"><label>Training Place / Venue</label><input id="nu_place" list="deputationOfficeList" placeholder="Select or type venue"></div>
+        <div class="field full"><label>Details</label><input id="nu_details" placeholder="Notes"></div>
+      </div>
+      <div class="form-actions"><button class="btn" onclick="addUpcoming()">${ICONS.check} Add Upcoming Event</button></div>
+    </div>
+  `;
+}
+function addEmployee(){
+  const id = document.getElementById('ne_id').value.trim();
+  const name = document.getElementById('ne_name').value.trim();
+  if(!id || !name){ toast('Employee ID and Name are required'); return; }
+  if(getEmp(id)){ toast('An employee with this ID already exists'); return; }
+  db.employees.push({
+    id, name,
+    designation: document.getElementById('ne_desig').value.trim(),
+    mobile: document.getElementById('ne_mobile').value.trim(),
+    email: document.getElementById('ne_email').value.trim(),
+    whatsapp: document.getElementById('ne_whatsapp').value.trim(),
+    photo: document.getElementById('ne_photo').value.trim()
+  });
+  saveDB(); toast('Employee added'); render();
+}
+function addHoliday(){
+  const date = document.getElementById('nh_date').value;
+  const name = document.getElementById('nh_name').value.trim();
+  if(!date || !name){ toast('Date and name are required'); return; }
+  db.holidays.push({id:uid(), date, name});
+  saveDB(); toast('Holiday added'); render();
+}
+function toggleUpcomingTrainingMode(){
+  const type = document.getElementById('nu_type').value;
+  const wrap = document.getElementById('nu_mode_wrap');
+  if(!wrap) return;
+  wrap.style.display = type==='training' ? 'flex' : 'none';
+  if(type==='training') toggleUpcomingTrainingPlace();
+  else document.getElementById('nu_place_wrap').style.display='none';
+  const detailsInput = document.getElementById('nu_details');
+  if(detailsInput){
+    if(type==='leave') detailsInput.setAttribute('list','leaveTypeList');
+    else if(type==='deputation' || type==='attached') detailsInput.setAttribute('list','deputationOfficeList');
+    else detailsInput.removeAttribute('list');
+  }
+}
+function toggleUpcomingTrainingPlace(){
+  const mode = document.getElementById('nu_mode').value;
+  document.getElementById('nu_place_wrap').style.display = mode==='onsite' ? 'flex' : 'none';
+}
+function addUpcoming(){
+  const empId = document.getElementById('nu_emp').value;
+  const type = document.getElementById('nu_type').value;
+  const relievingDate = document.getElementById('nu_date').value;
+  const details = document.getElementById('nu_details').value.trim();
+  if(!empId || !relievingDate){ toast('Employee and date are required'); return; }
+  const rec = {id:uid(), empId, type, relievingDate, details};
+  if(type==='training'){
+    rec.trainingMode = document.getElementById('nu_mode').value;
+    rec.trainingPlace = rec.trainingMode==='onsite' ? document.getElementById('nu_place').value.trim() : '';
+  }
+  db.upcomingEvents.push(rec);
+  saveDB(); toast('Upcoming event added'); render();
+}
+
+function viewEditEntries(){
+  return `
+    <div class="topbar"><div><h2>Edit Entries</h2><div class="sub">Modify or remove existing records</div></div></div>
+
+    <div class="section-title">Employees <span class="cnt">${db.employees.length}</span></div>
+    <div class="tbl-wrap" style="margin-bottom:24px;"><table>
+      <tr><th>ID</th><th>Name</th><th>Designation</th><th>Mobile</th><th></th></tr>
+      ${db.employees.map(e=>`<tr><td>${e.id}</td><td>${e.name}</td><td>${e.designation||'-'}</td><td>${e.mobile||'-'}</td>
+        <td class="row-actions"><button class="icon-btn" onclick="openEditEmp('${e.id}')">${ICONS.edit}</button><button class="icon-btn del" onclick="confirmDelete('employee','${e.id}')">${ICONS.trash}</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty-msg">No employees</td></tr>'}
+    </table></div>
+
+    <div class="section-title">Logged Events <span class="cnt">${db.events.length}</span></div>
+    <div class="tbl-wrap" style="margin-bottom:24px;"><table>
+      <tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Details</th><th></th></tr>
+      ${db.events.slice().reverse().map(ev=>`<tr><td>${empName(ev.empId)}</td><td><span class="badge ${TYPE_META[ev.type].badge}">${TYPE_META[ev.type].label}</span></td><td>${fmtDate(ev.fromDate)}</td><td>${ev.toDate?fmtDate(ev.toDate):'Ongoing'}</td><td>${ev.details||'-'}</td>
+        <td class="row-actions"><button class="icon-btn" onclick="openEditEvent('${ev.id}')">${ICONS.edit}</button><button class="icon-btn del" onclick="confirmDelete('event','${ev.id}')">${ICONS.trash}</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty-msg">No events logged</td></tr>'}
+    </table></div>
+
+    <div class="section-title">Upcoming Events <span class="cnt">${db.upcomingEvents.length}</span></div>
+    <div class="tbl-wrap" style="margin-bottom:24px;"><table>
+      <tr><th>Employee</th><th>Type</th><th>Date</th><th>Details</th><th></th></tr>
+      ${db.upcomingEvents.slice().reverse().map(u=>`<tr><td>${empName(u.empId)}</td><td>${TYPE_META[u.type]?TYPE_META[u.type].label:u.type}</td><td>${fmtDate(u.relievingDate)}</td><td>${u.details||'-'}</td>
+        <td class="row-actions"><button class="icon-btn" onclick="openEditUpcoming('${u.id}')">${ICONS.edit}</button><button class="icon-btn del" onclick="confirmDelete('upcoming','${u.id}')">${ICONS.trash}</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty-msg">None</td></tr>'}
+    </table></div>
+
+    <div class="section-title">Holidays <span class="cnt">${db.holidays.length}</span></div>
+    <div class="tbl-wrap"><table>
+      <tr><th>Date</th><th>Name</th><th></th></tr>
+      ${db.holidays.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(h=>`<tr><td>${fmtDate(h.date)}</td><td>${h.name}</td>
+        <td class="row-actions"><button class="icon-btn" onclick="openEditHoliday('${h.id}')">${ICONS.edit}</button><button class="icon-btn del" onclick="confirmDelete('holiday','${h.id}')">${ICONS.trash}</button></td></tr>`).join('') || '<tr><td colspan="3" class="empty-msg">No holidays</td></tr>'}
+    </table></div>
+  `;
+}
+function openEditEmp(id){
+  const e = getEmp(id);
+  document.getElementById('modalBody').innerHTML = `
+    <h3>Edit Employee</h3>
+    <p>Update details for ${e.name}</p>
+    <div class="form-grid">
+      <div class="field"><label>Name</label><input id="ee_name" value="${escAttr(e.name)}"></div>
+      <div class="field"><label>Designation</label><input id="ee_desig" list="designationList" value="${escAttr(e.designation||'')}"></div>
+      <div class="field"><label>Mobile</label><input id="ee_mobile" value="${escAttr(e.mobile||'')}"></div>
+      <div class="field"><label>Email</label><input id="ee_email" value="${escAttr(e.email||'')}"></div>
+      <div class="field full"><label>WhatsApp</label><input id="ee_whatsapp" value="${escAttr(e.whatsapp||'')}"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="saveEditEmp('${id}')">Save Changes</button>
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+    </div>`;
+  openModal();
+}
+function saveEditEmp(id){
+  const e = getEmp(id);
+  e.name = document.getElementById('ee_name').value.trim() || e.name;
+  e.designation = document.getElementById('ee_desig').value.trim();
+  e.mobile = document.getElementById('ee_mobile').value.trim();
+  e.email = document.getElementById('ee_email').value.trim();
+  e.whatsapp = document.getElementById('ee_whatsapp').value.trim();
+  saveDB(); closeModal(); render(); toast('Employee updated');
+}
+function openEditEvent(id){
+  const ev = db.events.find(e=>e.id===id); if(!ev) return;
+  document.getElementById('modalBody').innerHTML = `
+    <h3>Edit Event</h3>
+    <p>Update logged record for ${empName(ev.empId)}</p>
+    <div class="form-grid">
+      <div class="field full"><label>Employee</label>
+        <select id="ee2_emp">${db.employees.map(e=>`<option value="${e.id}" ${ev.empId===e.id?'selected':''}>${e.name}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Type</label>
+        <select id="ee2_type" onchange="toggleEditEvToDate()">${Object.keys(TYPE_META).map(t=>`<option value="${t}" ${ev.type===t?'selected':''}>${TYPE_META[t].label}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>From Date</label><input type="date" id="ee2_from" value="${ev.fromDate}"></div>
+      <div class="field" id="ee2_to_wrap" style="${ev.type==='attached'?'display:none;':''}"><label>To Date</label><input type="date" id="ee2_to" value="${ev.toDate||''}"></div>
+      <div class="field full"><label>Details</label><input id="ee2_details" value="${escAttr(ev.details||'')}"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="saveEditEvent('${id}')">Save Changes</button>
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+    </div>`;
+  openModal();
+}
+function toggleEditEvToDate(){
+  const typ = document.getElementById('ee2_type').value;
+  document.getElementById('ee2_to_wrap').style.display = typ==='attached' ? 'none' : 'flex';
+}
+function saveEditEvent(id){
+  const ev = db.events.find(e=>e.id===id); if(!ev) return;
+  ev.empId = document.getElementById('ee2_emp').value;
+  ev.type = document.getElementById('ee2_type').value;
+  ev.fromDate = document.getElementById('ee2_from').value;
+  ev.toDate = ev.type==='attached' ? '' : document.getElementById('ee2_to').value;
+  ev.details = document.getElementById('ee2_details').value.trim();
+  saveDB(); closeModal(); render(); toast('Event updated');
+}
+function openEditUpcoming(id){
+  const u = db.upcomingEvents.find(x=>x.id===id); if(!u) return;
+  document.getElementById('modalBody').innerHTML = `
+    <h3>Edit Upcoming Event</h3>
+    <p>Update upcoming event for ${empName(u.empId)}</p>
+    <div class="form-grid">
+      <div class="field full"><label>Employee</label>
+        <select id="eu_emp">${db.employees.map(e=>`<option value="${e.id}" ${u.empId===e.id?'selected':''}>${e.name}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Type</label>
+        <select id="eu_type">
+          <option value="training" ${u.type==='training'?'selected':''}>Training</option>
+          <option value="deputation" ${u.type==='deputation'?'selected':''}>Deputation</option>
+          <option value="attached" ${u.type==='attached'?'selected':''}>Attached</option>
+          <option value="leave" ${u.type==='leave'?'selected':''}>Leave</option>
+        </select>
+      </div>
+      <div class="field"><label>Relieving / Start Date</label><input type="date" id="eu_date" value="${u.relievingDate}"></div>
+      <div class="field full"><label>Details</label><input id="eu_details" value="${escAttr(u.details||'')}"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="saveEditUpcoming('${id}')">Save Changes</button>
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+    </div>`;
+  openModal();
+}
+function saveEditUpcoming(id){
+  const u = db.upcomingEvents.find(x=>x.id===id); if(!u) return;
+  u.empId = document.getElementById('eu_emp').value;
+  u.type = document.getElementById('eu_type').value;
+  u.relievingDate = document.getElementById('eu_date').value;
+  u.details = document.getElementById('eu_details').value.trim();
+  saveDB(); closeModal(); render(); toast('Upcoming event updated');
+}
+function openEditHoliday(id){
+  const h = db.holidays.find(x=>x.id===id); if(!h) return;
+  document.getElementById('modalBody').innerHTML = `
+    <h3>Edit Holiday</h3>
+    <p>Update holiday details</p>
+    <div class="form-grid">
+      <div class="field"><label>Date</label><input type="date" id="eh_date" value="${h.date}"></div>
+      <div class="field"><label>Holiday Name</label><input id="eh_name" value="${escAttr(h.name)}"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="saveEditHoliday('${id}')">Save Changes</button>
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+    </div>`;
+  openModal();
+}
+function saveEditHoliday(id){
+  const h = db.holidays.find(x=>x.id===id); if(!h) return;
+  h.date = document.getElementById('eh_date').value;
+  h.name = document.getElementById('eh_name').value.trim();
+  saveDB(); closeModal(); render(); toast('Holiday updated');
+}
+function confirmDelete(kind, id){
+  document.getElementById('modalBody').innerHTML = `
+    <h3>Delete Record?</h3>
+    <p>This action cannot be undone.</p>
+    <div class="form-actions">
+      <button class="btn danger" onclick="doDelete('${kind}','${id}')">${ICONS.trash} Delete</button>
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+    </div>`;
+  openModal();
+}
+function doDelete(kind,id){
+  if(kind==='employee'){
+    db.employees = db.employees.filter(e=>e.id!==id);
+    db.assignments = db.assignments.filter(a=>a.empId!==id);
+  }
+  else if(kind==='event') db.events = db.events.filter(e=>e.id!==id);
+  else if(kind==='upcoming') db.upcomingEvents = db.upcomingEvents.filter(u=>u.id!==id);
+  else if(kind==='holiday') db.holidays = db.holidays.filter(h=>h.id!==id);
+  saveDB(); closeModal(); render(); toast('Record deleted');
+}
+function openModal(){ document.getElementById('modalBg').classList.add('open'); }
+function closeModal(){ document.getElementById('modalBg').classList.remove('open'); }
+
+function viewReports(){
+  const year = new Date().getFullYear();
+  const clRows = db.employees.map(e=>({name:e.name, id:e.id, cl:clCountThisYear(e.id)}));
+
+  return `
+    <div class="topbar"><div><h2>Reports</h2><div class="sub">Generate and export operational reports</div></div></div>
+
+    <div class="section-title">Master Leave / Event Report</div>
+    <div class="card" style="margin-bottom:22px;">
+      <div class="form-actions" style="margin-top:0;margin-bottom:12px;"><button class="btn" onclick="exportMasterCSV()">${ICONS.download} Export CSV</button></div>
+      <div class="tbl-wrap"><table>
+        <tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Details</th></tr>
+        ${db.events.slice().sort((a,b)=>b.fromDate.localeCompare(a.fromDate)).map(ev=>`<tr><td>${empName(ev.empId)}</td><td><span class="badge ${TYPE_META[ev.type].badge}">${TYPE_META[ev.type].label}</span></td><td>${fmtDate(ev.fromDate)}</td><td>${ev.toDate?fmtDate(ev.toDate):'Ongoing'}</td><td>${ev.toDate?daysDiff(ev.fromDate,ev.toDate)+1:'-'}</td><td>${ev.details||'-'}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-msg">No records</td></tr>'}
+      </table></div>
+    </div>
+    
+    <div class="section-title">Attachment Report</div>
+    <div class="card" style="margin-bottom:22px;">
+       <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field"><label>From Date</label><input type="date" id="rep_att_from" value="${todayStr()}"></div>
+          <div class="field"><label>To Date</label><input type="date" id="rep_att_to" value="${addDays(todayStr(), 30)}"></div>
+       </div>
+       <div class="form-actions"><button class="btn" onclick="exportAttachmentCSV()">${ICONS.download} Export Attachments CSV</button></div>
+    </div>
+
+    <div class="section-title">Training Report</div>
+    <div class="card" style="margin-bottom:22px;">
+      <div class="form-actions" style="margin-top:0;margin-bottom:12px;"><button class="btn" onclick="exportTrainingCSV()">${ICONS.download} Export CSV</button></div>
+      <div class="tbl-wrap"><table>
+        <tr><th>Employee</th><th>Mode</th><th>Place / Venue</th><th>From</th><th>To</th><th>Details</th></tr>
+        ${db.events.filter(ev=>ev.type==='training').slice().sort((a,b)=>b.fromDate.localeCompare(a.fromDate)).map(ev=>`<tr><td>${empName(ev.empId)}</td><td>${ev.trainingMode? (ev.trainingMode==='onsite'?'Onsite':'Online') : '-'}</td><td>${ev.trainingMode==='onsite'? (ev.trainingPlace||'-') : '-'}</td><td>${fmtDate(ev.fromDate)}</td><td>${fmtDate(ev.toDate)}</td><td>${ev.details||'-'}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-msg">No training records</td></tr>'}
+      </table></div>
+    </div>
+
+    <div class="section-title">Nominal Roll (Period-Based Export)</div>
+    <div class="card" style="margin-bottom:22px;">
+      <div class="form-grid">
+        <div class="field"><label>From Date</label><input type="date" id="rn_from_date" value="${todayStr()}"></div>
+        <div class="field"><label>To Date</label><input type="date" id="rn_to_date" value="${todayStr()}"></div>
+      </div>
+      <div class="form-actions"><button class="btn" onclick="exportNominalPeriodCSV()">${ICONS.download} Download for Selected Period</button></div>
+    </div>
+
+    <div class="section-title">Casual Leave Report (Jan–Dec ${year})</div>
+    <div class="card">
+      <div class="form-actions" style="margin-top:0;margin-bottom:12px;"><button class="btn" onclick="exportCLCSV()">${ICONS.download} Export CSV</button></div>
+      <div class="tbl-wrap"><table>
+        <tr><th>Employee</th><th>ID</th><th>CL Days Taken</th></tr>
+        ${clRows.map(r=>`<tr><td>${r.name}</td><td>${r.id}</td><td>${r.cl}</td></tr>`).join('') || '<tr><td colspan="3" class="empty-msg">No employees</td></tr>'}
+      </table></div>
+    </div>
+  `;
+}
+function toCSV(rows){
+  return rows.map(r=>r.map(c=>{
+    const s = String(c==null?'':c);
+    return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+  }).join(',')).join('\n');
+}
+function downloadFile(filename, content, mime){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+function exportMasterCSV(){
+  const rows = [['Employee','Type','From','To','Days','Details']];
+  db.events.forEach(ev=>rows.push([empName(ev.empId), TYPE_META[ev.type].label, ev.fromDate, ev.toDate||'Ongoing', ev.toDate?daysDiff(ev.fromDate,ev.toDate)+1:'-', ev.details||'']));
+  downloadFile('Master_Leave_Report.csv', toCSV(rows), 'text/csv');
+}
+function exportAttachmentCSV(){
+  const fromD = document.getElementById('rep_att_from').value;
+  const toD = document.getElementById('rep_att_to').value;
+  if(!fromD || !toD || fromD>toD) return toast('Invalid date range');
+  const rows = [['Employee', 'Attached Office', 'From Date', 'To Date', 'Details']];
+  db.events.filter(ev => ev.type==='attached').forEach(ev => {
+      const evTo = ev.toDate || '9999-12-31';
+      if(!(toD < ev.fromDate || fromD > evTo)){
+          rows.push([empName(ev.empId), ev.details||'', fmtDate(ev.fromDate), ev.toDate ? fmtDate(ev.toDate) : 'Ongoing', ev.details||'']);
+      }
+  });
+  downloadFile('Attachment_Report.csv', toCSV(rows), 'text/csv');
+}
+function exportTrainingCSV(){
+  const rows = [['Employee','Mode','Place / Venue','From','To','Details']];
+  db.events.filter(ev=>ev.type==='training').forEach(ev=>rows.push([empName(ev.empId), ev.trainingMode? (ev.trainingMode==='onsite'?'Onsite':'Online') : '', ev.trainingMode==='onsite'? (ev.trainingPlace||'') : '', ev.fromDate, ev.toDate, ev.details||'']));
+  downloadFile('Training_Report.csv', toCSV(rows), 'text/csv');
+}
+function exportNominalPeriodCSV(){
+  const fromD = document.getElementById('rn_from_date').value;
+  const toD = document.getElementById('rn_to_date').value;
+  if(!fromD || !toD || fromD > toD) return toast("Invalid date range");
+  
+  const rows = [['Date', 'SL No.', 'Primary Branch', 'Additional Substituted Duties', 'Employee Name', 'Designation', 'Status']];
+  
+  let cur = fromD;
+  while(cur <= toD) {
+     const dayRows = buildNominalRollForDate(cur);
+     dayRows.forEach((r, i) => {
+        let activeEv = activeEventFor(r.empId, cur);
+        let stat = activeEv ? TYPE_META[activeEv.type].label : 'Present';
+        rows.push([fmtDate(cur), i+1, r.baseBranch||'', r.extraBranches.join('; ')||'', r.name, r.designation||'', stat]);
+     });
+     cur = addDays(cur, 1);
+  }
+  downloadFile(`Nominal_Roll_${fromD}_to_${toD}.csv`, toCSV(rows), 'text/csv');
+}
+function exportCLCSV(){
+  const year = new Date().getFullYear();
+  const rows = [['Employee','ID',`CL Days (${year})`]];
+  db.employees.forEach(e=>rows.push([e.name, e.id, clCountThisYear(e.id)]));
+  downloadFile('Casual_Leave_Report.csv', toCSV(rows), 'text/csv');
+}
+
+function escAttr(s){ return String(s==null?'':s).replace(/"/g,'&quot;'); }
+
+render();
+</script>
+</body>
+</html>
